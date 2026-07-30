@@ -10,6 +10,35 @@ from plane import PlaneClient
 
 logger = get_logger(__name__)
 
+# --- tmldoc multi-workspace patch ---------------------------------------------
+# One connector, many workspaces. `use_workspace(slug)` stores the active
+# workspace in valkey keyed by the OAuth token; get_plane_client_context reads it
+# so subsequent tool calls target the selected workspace. See workspace_switch.py.
+try:
+    import redis as _redis
+
+    _WS_REDIS = _redis.Redis(
+        host=os.getenv("REDIS_HOST", "valkey"),
+        port=int(os.getenv("REDIS_PORT", "6379")),
+        decode_responses=True,
+        socket_connect_timeout=2,
+    )
+    _WS_REDIS.ping()
+except Exception:  # pragma: no cover
+    _WS_REDIS = None
+
+
+def _active_workspace(token: str | None, default: str) -> str:
+    if _WS_REDIS and token:
+        try:
+            v = _WS_REDIS.get(f"mcp_active_ws:{token}")
+            if v:
+                return v
+        except Exception:
+            pass
+    return default
+# ------------------------------------------------------------------------------
+
 
 class PlaneClientContext(NamedTuple):
     """Context containing Plane client and workspace information."""
@@ -50,6 +79,8 @@ def get_plane_client_context() -> PlaneClientContext:
         auth_method = stored_access_token.claims.get("auth_method", "oauth")
         token = stored_access_token.token
         workspace_slug = stored_access_token.claims.get("workspace_slug", "")
+        # tmldoc: honour the model's selected workspace (use_workspace tool)
+        workspace_slug = _active_workspace(token, workspace_slug)
 
         # For API key auth methods, use api_key parameter; for OAuth, use access_token
         if auth_method in ("api_key_env", "api_key_header"):

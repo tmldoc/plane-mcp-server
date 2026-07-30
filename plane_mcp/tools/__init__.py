@@ -27,6 +27,7 @@ from plane_mcp.tools.work_item_types import register_work_item_type_tools
 from plane_mcp.tools.work_items import register_work_item_tools
 from plane_mcp.tools.work_logs import register_work_log_tools
 from plane_mcp.tools.workspaces import register_workspace_tools
+from plane_mcp.tools.workspace_switch import register_workspace_switch_tools
 
 
 def register_tools(mcp: FastMCP) -> None:
@@ -51,6 +52,7 @@ def register_tools(mcp: FastMCP) -> None:
     register_work_item_type_tools(mcp)
     register_state_tools(mcp)
     register_workspace_tools(mcp)
+    register_workspace_switch_tools(mcp)
     register_milestone_tools(mcp)
     register_role_tools(mcp)
     register_release_tools(mcp)
