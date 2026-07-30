@@ -9,7 +9,8 @@ from plane_mcp.tools.intake import register_intake_tools
 from plane_mcp.tools.labels import register_label_tools
 from plane_mcp.tools.milestones import register_milestone_tools
 from plane_mcp.tools.modules import register_module_tools
-from plane_mcp.tools.pages import register_page_tools
+from plane_mcp.tools.pages import register_page_tools  # noqa: F401 (SDK-based; 404s on OSS self-hosted)
+from plane_mcp.tools.pages_native import register_native_page_tools
 from plane_mcp.tools.pql import register_pql_tools
 from plane_mcp.tools.projects import register_project_tools
 from plane_mcp.tools.releases import register_release_tools
@@ -47,7 +48,7 @@ def register_tools(mcp: FastMCP) -> None:
     register_initiative_tools(mcp)
     register_intake_tools(mcp)
     register_label_tools(mcp)
-    register_page_tools(mcp)
+    register_native_page_tools(mcp)  # OSS pages via app-API shim (replaces the SDK page tools)
     register_work_item_property_tools(mcp)
     register_work_item_type_tools(mcp)
     register_state_tools(mcp)
